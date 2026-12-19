@@ -10,7 +10,7 @@
 // writes those exact bytes to entry.png in the output directory, so every
 // run produces a byte-identical image.
 
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,4 +25,7 @@ mkdirSync(outputDir, { recursive: true });
 const destination = join(outputDir, "entry.png");
 copyFileSync(source, destination);
 
-console.log(`wrote ${destination}`);
+// Report the shipped size so a truncated asset is obvious in the run log;
+// the bytes themselves are copied untouched, keeping runs identical.
+const { size } = statSync(destination);
+console.log(`wrote ${destination} (${size} bytes)`);
